@@ -1,98 +1,98 @@
-# BestMalawi | Food Ordering & Delivery
+# BestMalawi | Commande et livraison de repas
 
 ![Flutter](https://img.shields.io/badge/Flutter-075985?style=flat-square&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-155E75?style=flat-square&logo=dart&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-9A3412?style=flat-square&logo=firebase&logoColor=white)
 ![GetX](https://img.shields.io/badge/GetX-5B21B6?style=flat-square)
 
-BestMalawi is a Flutter app for food ordering and delivery across multiple stores. Customers order from a shared menu, administrators route incoming orders to a branch, and store coordinators and couriers use the same order record to manage preparation, pickup, and delivery.
+BestMalawi est une application Flutter de commande et de livraison de repas pour un réseau de magasins. Les clients commandent depuis un menu commun et les administrateurs attribuent les commandes à un magasin. Les coordinateurs et les livreurs suivent ensuite la préparation, le retrait et la livraison dans la même fiche de commande.
 
-## Key Features
+## Fonctionnalités principales
 
-- **Menu and checkout.** Search products by name or category, view product photos, and adjust quantities in a cart saved to your account. Checkout pre-fills contact details from your profile, accepts a delivery note, and displays an order reference after submission.
-- **Catalog and store management.** Create, edit, and delete products, categories, and store records. Manage coordinator and courier profiles and link staff to their assigned stores.
-- **Order dispatch.** Filter incoming orders by status, assign them to a store, and select an available courier. Coordinators see orders for their branch, and couriers can update their availability and current store.
-- **QR language switching.** Scan a QR code with the camera or from a gallery image to switch the customer home screen between French and English. The selected language is saved locally.
+- **Menu et validation de commande.** Rechercher des produits par nom ou par catégorie, consulter les photos et ajuster les quantités dans un panier associé au compte. Le formulaire de commande préremplit les coordonnées à partir du profil et permet d’ajouter une note de livraison. Une référence s’affiche après l’envoi.
+- **Gestion du catalogue et des magasins.** Créer, modifier et supprimer des produits, des catégories et des fiches de magasins. Gérer les profils des coordinateurs et des livreurs et les rattacher à un magasin.
+- **Attribution des commandes.** Filtrer les commandes par statut, les attribuer à un magasin et choisir un livreur disponible. Les coordinateurs voient les commandes de leur magasin, tandis que les livreurs peuvent modifier leur disponibilité et indiquer le magasin où ils travaillent.
+- **Changement de langue par QR code.** Scanner un QR code avec la caméra ou depuis une image de la galerie pour passer du français à l’anglais sur l’écran d’accueil client, ou inversement. La langue choisie est enregistrée sur l’appareil.
 
-## User Roles
+## Rôles des utilisateurs
 
-| Role | Responsibilities |
+| Rôle | Responsabilités |
 | --- | --- |
-| Customer (`client`) | Browse the menu, manage the cart, and submit an order with delivery details. |
-| Administrator (`admin`) | Maintain the catalog, stores, and staff records. Review orders, assign a store, and optionally preassign a courier. |
-| Store coordinator (`coordinateur`) | Review orders for the assigned store, update preparation status, and assign an available courier. |
-| Courier (`livreur`) | View assigned orders, manage availability and current store, and update pickup and delivery status. |
+| Client (`client`) | Consulter le menu, gérer le panier et passer commande en renseignant les informations de livraison. |
+| Administrateur (`admin`) | Gérer le catalogue, les magasins et les profils du personnel. Consulter les commandes, les attribuer à un magasin et présélectionner un livreur si besoin. |
+| Coordinateur de magasin (`coordinateur`) | Consulter les commandes de son magasin, mettre à jour leur état de préparation et choisir un livreur disponible. |
+| Livreur (`livreur`) | Consulter les commandes qui lui sont attribuées, gérer sa disponibilité et son magasin actuel, puis mettre à jour les statuts de retrait et de livraison. |
 
-## Technology Stack
+## Technologies utilisées
 
-| Technology | Role in the project |
+| Technologie | Rôle dans le projet |
 | --- | --- |
-| Flutter and Dart | Material UI, role-specific screens, data models, and business logic |
-| Firebase Authentication | Email and password sign-in and session management |
-| Cloud Firestore | User profiles, catalog, stores, staff, carts, orders, and order history |
-| GetX and GetStorage | Navigation, service injection, reactive language updates, and local preference storage |
-| Google ML Kit, Camera, Image Picker, and Permission Handler | QR decoding, camera capture and permissions, and gallery image selection |
+| Flutter et Dart | Interface Material, écrans par rôle, modèles de données et logique métier |
+| Firebase Authentication | Connexion par adresse e-mail et mot de passe, et gestion des sessions |
+| Cloud Firestore | Stockage des profils, du catalogue, des magasins, des collaborateurs, des paniers, des commandes et de leur historique |
+| GetX et GetStorage | Navigation, injection de services, mise à jour de l’interface lors du changement de langue et stockage local des préférences |
+| Google ML Kit, Camera, Image Picker et Permission Handler | Lecture des QR codes, prise de photo et gestion des autorisations, sélection d’images dans la galerie |
 
-## System Architecture
+## Architecture
 
-On startup, the app initializes Firebase and GetStorage, listens for authentication changes, and reads the signed-in user's Firestore profile to open the matching dashboard. Screens call Dart services for data access, and typed models map Firestore documents to application data.
+Au démarrage, l’application initialise Firebase et GetStorage, observe les changements d’état de connexion et lit le profil Firestore de l’utilisateur connecté pour ouvrir le tableau de bord correspondant à son rôle. Les écrans passent par des services Dart pour accéder aux données. Des modèles typés convertissent les documents Firestore en objets utilisés par l’application.
 
 ```mermaid
 flowchart TD
-    App["Flutter app"] --> Auth["Firebase Authentication"]
-    App --> Roles["Profile lookup and role routing"]
-    Roles --> Screens["Customer and staff screens"]
+    App["Application Flutter"] --> Auth["Firebase Authentication"]
+    App --> Roles["Lecture du profil et ouverture du tableau de bord"]
+    Roles --> Screens["Écrans client et personnel"]
     Roles --> Database["Cloud Firestore"]
-    Screens --> Services["Catalog, cart, order, and staff services"]
+    Screens --> Services["Services de catalogue, panier, commandes et collaborateurs"]
     Services --> Database
 ```
 
-Firestore stores profiles in `users` and carts under `users/{uid}/cart`. The `products`, `categories`, `stores`, and `collaborators` collections hold catalog and operations data. Each order lives in `orders` with its line items, delivery details, assignments, and status. History entries live under `orders/{orderId}/history`.
+Firestore conserve les profils dans `users` et les paniers dans `users/{uid}/cart`. Les collections `products`, `categories`, `stores` et `collaborators` contiennent les données du catalogue, des magasins et du personnel. Chaque document de la collection `orders` contient les articles, les informations de livraison, les affectations et le statut de la commande. Les entrées de l’historique sont stockées dans `orders/{orderId}/history`.
 
-## Application Workflow
+## Parcours d’une commande
 
 ```mermaid
 flowchart LR
-    Checkout["Customer places order"] --> Dispatch["Admin assigns store"]
-    Dispatch --> Prepare["Coordinator updates prep and assigns courier"]
-    Prepare --> Deliver["Courier picks up and delivers"]
+    Checkout["Commande du client"] --> Dispatch["Attribution au magasin"]
+    Dispatch --> Prepare["Préparation et choix du livreur"]
+    Prepare --> Deliver["Retrait et livraison"]
 ```
 
-Checkout creates a pending order, records its first history entry, and clears the cart. Store assignment confirms the order. The coordinator marks it as preparing and then waiting for a courier. After assignment, the courier records pickup in progress, picked up, out for delivery, and delivered.
+La validation du panier crée une commande en attente, ajoute sa première entrée dans l’historique et vide le panier. L’attribution à un magasin confirme la commande. Le coordinateur la fait passer aux statuts « En préparation », puis « En attente de livreur ». Une fois la commande attribuée, le livreur indique successivement le retrait en cours, le retrait effectué, la livraison en cours et la livraison terminée.
 
-## Technical Highlights
+## Points techniques
 
-- **Role-aware order transitions.** The status update service checks the current status and acting role against the order model, then records the change with a timestamp and the previous status.
-- **Live data updates.** Firestore snapshot streams feed the catalog, cart, and order lists. The coordinator view filters by store, and the courier view filters by assignment and active delivery status.
-- **Order line item snapshots.** Checkout copies product names, unit prices, and quantities into the order so later catalog edits do not change what the order records.
-- **Catalog consistency.** Product edits refresh the affected category counts. Deleting a category batches its document and associated products into a single Firestore commit.
-- **Image handling.** The admin screens encode selected product and store photos as Base64 data and save them in their Firestore documents.
+- **Changements de statut selon le rôle.** Le service vérifie que le nouveau statut est autorisé pour le rôle de l’utilisateur et le statut actuel. Il enregistre ensuite le changement avec son horodatage et le statut précédent.
+- **Mises à jour en temps réel.** Les flux Firestore actualisent le catalogue, le panier et les listes de commandes. Le coordinateur voit les commandes de son magasin. Le livreur voit les commandes actives qui lui sont attribuées.
+- **Conservation des détails de la commande.** Lors de la validation, les noms des produits, les prix unitaires et les quantités sont copiés dans la commande pour préserver son contenu si le catalogue évolue.
+- **Cohérence du catalogue.** Les modifications de produits actualisent les compteurs des catégories concernées. La suppression d’une catégorie et de ses produits est effectuée dans un même lot d’écritures Firestore.
+- **Gestion des images.** Les écrans d’administration encodent en Base64 les photos sélectionnées et les enregistrent dans les documents Firestore des produits et des magasins.
 
-## Project Structure
+## Structure du projet
 
-| Path | Contents |
+| Chemin | Contenu |
 | --- | --- |
-| [`lib/main.dart`](lib/main.dart) | App initialization and role-based entry points |
-| [`lib/screens/`](lib/screens/) | Sign-in, registration, and dashboards for all four roles |
-| [`lib/models/`](lib/models/) | Cart, category, collaborator, order, product, and store models |
-| [`lib/services/`](lib/services/) | Firebase data access, order operations, QR scanning, and language preferences |
-| [`assets/images/`](assets/images/) | Brand and product imagery |
-| [`android/`](android/) | Android build configuration and app shell |
-| [`ios/`](ios/) and [`web/`](web/) | iOS and web platform files |
+| [`lib/main.dart`](lib/main.dart) | Démarrage de l’application et navigation selon le rôle |
+| [`lib/screens/`](lib/screens/) | Connexion, inscription et tableaux de bord des quatre rôles |
+| [`lib/models/`](lib/models/) | Modèles de panier, catégorie, collaborateur, commande, produit et magasin |
+| [`lib/services/`](lib/services/) | Accès à Firebase, gestion des commandes, lecture des QR codes et préférences de langue |
+| [`assets/images/`](assets/images/) | Logo et photos des produits |
+| [`android/`](android/) | Configuration de compilation et fichiers de l’application Android |
+| [`ios/`](ios/) et [`web/`](web/) | Fichiers de plateforme iOS et web |
 
-## Getting Started
+## Installation et lancement
 
-The steps below target Android. The lockfile requires Flutter 3.35 or later with Dart 3.9 or later in the 3.x series. Install Android SDK Platform 36 and connect an Android device or start an emulator. [Flutter Android setup](https://docs.flutter.dev/platform-integration/android/setup)
+Les étapes suivantes concernent Android. Le fichier `pubspec.lock` requiert Flutter 3.35 ou plus récent et Dart 3.9 ou plus récent dans la série 3.x. Installez la plateforme Android SDK 36, puis connectez un appareil Android ou démarrez un émulateur. [Configuration Android pour Flutter](https://docs.flutter.dev/platform-integration/android/setup)
 
-1. In a Firebase project you control, enable Email/Password sign-in and create a Cloud Firestore database. Configure Firestore Security Rules for the app's access patterns and add any indexes its queries require. [Email/Password setup](https://firebase.google.com/docs/auth/flutter/password-auth) · [Firestore rules](https://firebase.google.com/docs/firestore/security/get-started) · [Firestore indexes](https://firebase.google.com/docs/firestore/query-data/indexing)
-2. From the project root, run `flutterfire configure` and select Android. Use Firebase configuration for the same project in `lib/firebase_options.dart` and `android/app/google-services.json`. [FlutterFire setup](https://firebase.google.com/docs/flutter/setup)
-3. Install dependencies and start the app from the project root.
+1. Dans un projet Firebase que vous administrez, activez la connexion par e-mail et mot de passe, puis créez une base Cloud Firestore. Configurez les règles de sécurité et les index nécessaires aux requêtes de l’application. [Configuration de la connexion](https://firebase.google.com/docs/auth/flutter/password-auth) · [Règles Firestore](https://firebase.google.com/docs/firestore/security/get-started) · [Index Firestore](https://firebase.google.com/docs/firestore/query-data/indexing)
+2. Depuis la racine du projet, exécutez `flutterfire configure` et sélectionnez Android. Les fichiers `lib/firebase_options.dart` et `android/app/google-services.json` doivent correspondre au même projet Firebase. [Configuration de FlutterFire](https://firebase.google.com/docs/flutter/setup)
+3. Installez les dépendances et lancez l’application depuis la racine du projet.
 
    ```bash
    flutter pub get
    flutter run
    ```
 
-Registration creates a customer account. To open the admin dashboard in a fresh Firebase project, provision a Firebase Auth user and create its `users/{uid}` profile with `role: admin`. The admin dashboard can register coordinators and couriers once a store exists.
+L’inscription crée un compte client. Pour accéder au tableau de bord d’administration dans un nouveau projet Firebase, créez un utilisateur dans Firebase Authentication et ajoutez-lui un profil `users/{uid}` avec le champ `role` réglé sur `admin`. Dès qu’un magasin est créé, le tableau de bord d’administration permet d’inscrire des coordinateurs et des livreurs.
 
-**Build note.** Several screens have unresolved Dart imports. For example, `../../../models/order_model.dart` in the admin orders screen points outside `lib/`. These imports must resolve before the app can build.
+**Compilation.** Plusieurs écrans utilisent des imports Dart dont les chemins sont introuvables. Par exemple, l’import `../../../models/order_model.dart` dans l’écran d’administration des commandes pointe en dehors de `lib/`. La compilation nécessite des chemins d’import valides.
