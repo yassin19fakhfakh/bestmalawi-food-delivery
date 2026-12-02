@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "951153587522",
+    "firebase_url": "https://bestmnewfare-default-rtdb.firebaseio.com",
+    "project_id": "bestmnewfare",
+    "storage_bucket": "bestmnewfare.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:951153587522:android:b17f01ce96e53eaafc44db",
+        "android_client_info": {
+          "package_name": "com.bestmlawi.projet_bestmalawi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUerKksmxQ01sgK_RxzBJyMw0z-HSA3o8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
